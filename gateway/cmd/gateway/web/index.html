@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>cronts · 定时任务控制台</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main id="signin">
+    <div class="login-card">
+      <section class="hero">
+        <div class="brand"><img src="/mark.svg" alt="">cronts</div>
+        <svg class="clock-art" viewBox="0 0 440 340" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="arc" x2="1" y2=".7">
+              <stop stop-color="#04756f"/><stop offset=".75" stop-color="#5ef5d5"/><stop offset="1" stop-color="#aefff2"/>
+            </linearGradient>
+            <radialGradient id="halo"><stop stop-color="#19d6b9" stop-opacity=".19"/><stop offset="1" stop-color="#19d6b9" stop-opacity="0"/></radialGradient>
+          </defs>
+          <circle cx="220" cy="170" r="166" fill="url(#halo)"/>
+          <g stroke="#86d6cd" stroke-opacity=".2">
+            <circle cx="220" cy="170" r="155" stroke-dasharray="2 6"/>
+            <circle cx="220" cy="170" r="129"/>
+            <circle cx="220" cy="170" r="85" stroke-dasharray="1 4"/>
+            <path d="M13 170H427M220 0V340" stroke-dasharray="3 5"/>
+            <ellipse cx="220" cy="170" rx="202" ry="68" transform="rotate(-25 220 170)"/>
+          </g>
+          <circle cx="220" cy="170" r="106" fill="#10293b" stroke="#285463" stroke-width="2"/>
+          <circle cx="220" cy="170" r="106" stroke="url(#arc)" stroke-width="4" stroke-dasharray="464 666" transform="rotate(113 220 170)" stroke-linecap="round"/>
+          <circle cx="220" cy="170" r="93" stroke="#79cebd" stroke-width="6" pathLength="60" stroke-dasharray=".12 .88"/>
+          <circle cx="220" cy="170" r="90" stroke="#b4e6e4" stroke-width="11" pathLength="12" stroke-dasharray=".05 .95"/>
+          <path d="M180 145L220 170L267 118" stroke="#f1ffff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M210 158L267 229" stroke="#49e9c8" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="220" cy="170" r="7" fill="#0e2736" stroke="#5ff4d9" stroke-width="4"/>
+          <g fill="#6af0d9"><circle cx="86" cy="247" r="4"/><circle cx="343" cy="132" r="3"/><circle cx="167" cy="52" r="3"/></g>
+          <g stroke="#51dbbc" stroke-linecap="round" stroke-width="2">
+            <path d="M67 113h10m-5-5v10M365 244h10m-5-5v10"/>
+            <rect x="306" y="48" width="44" height="44" rx="15" fill="#133942" stroke="#256067"/>
+            <path d="m320 70 6 6 10-12" stroke-width="3"/>
+          </g>
+          <rect x="70" y="205" width="50" height="42" rx="14" fill="#153843" stroke="#285864"/>
+          <path d="M82 227h7l4-9 5 16 4-7h6" stroke="#6cf1dc" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+        <div class="hero-text"><h1>定时任务控制台</h1><p>管理任务计划，跟踪每一次执行。</p></div>
+      </section>
+      <form id="login">
+        <h2>登录控制台</h2>
+        <p>使用 cronts 本地账号登录</p>
+        <label for="username">用户名</label>
+        <div class="with-icon"><span data-icon="user"></span><input id="username" autocomplete="username" value="cherish-career" required></div>
+        <label for="password">密码</label>
+        <div class="with-icon"><span data-icon="lock"></span><input type="password" id="password" placeholder="请输入密码" autocomplete="current-password" required>
+          <button type="button" id="reveal" class="icon-only" aria-label="显示密码" data-icon="eye"></button>
+        </div>
+        <div role="alert" class="error" id="login-error"></div>
+        <button type="submit" class="primary">登录<span data-icon="arrow"></span></button>
+      </form>
+    </div>
+  </main>
+  <div id="console" hidden>
+    <header>
+      <div class="wrap topbar">
+        <div class="brand"><img src="/mark.svg" alt="">cronts</div>
+        <nav aria-label="主导航">
+          <button data-view="timers" aria-current="page"><span data-icon="clock"></span>定时任务</button>
+          <button data-view="runs"><span data-icon="history"></span>执行记录</button>
+        </nav>
+        <div class="account"><span id="avatar"></span><span id="account-name"></span>
+          <button class="icon-only" id="logout" data-icon="logout" title="退出登录" aria-label="退出登录"></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap dashboard">
+      <div class="title-row">
+        <div><h1 id="page-title">定时任务</h1><p class="subtitle">北京时间 UTC+8 <span>·</span> <span id="updated">正在同步…</span></p></div>
+        <div class="actions">
+          <button class="outline" id="refresh" title="刷新" aria-label="刷新"><span data-icon="refresh"></span></button>
+          <button class="primary" id="create"><span data-icon="plus"></span>新建任务</button>
+        </div>
+      </div>
+      <section class="stats" aria-label="任务概览">
+        <svg class="waves" viewBox="0 0 650 160" fill="none" aria-hidden="true" preserveAspectRatio="none"></svg>
+        <div><span data-icon="layers"></span><div>任务总数<strong id="total">–</strong></div></div>
+        <div><span data-icon="activity"></span><div>已启用<strong id="active">–</strong></div></div>
+        <div><span data-icon="check"></span><div>今日成功<strong id="succeeded">–</strong></div></div>
+        <div><span data-icon="alert"></span><div>今日失败<strong id="failed">–</strong></div></div>
+      </section>
+      <section class="panel" aria-label="任务数据">
+        <div class="filters">
+          <div class="with-icon"><span data-icon="search"></span><input type="search" id="search" maxlength="256" aria-label="搜索任务名称或应用" placeholder="搜索任务名称或应用"></div>
+          <div id="statuses" role="group" aria-label="状态筛选"></div>
+        </div>
+        <button id="scope" hidden title="取消任务筛选"></button>
+        <div id="fetch-error" role="alert" hidden></div>
+        <table><thead></thead><tbody></tbody></table>
+        <div id="empty" hidden>
+          <svg width="116" height="94" viewBox="0 0 116 94" fill="none" aria-hidden="true">
+            <ellipse cx="57" cy="84" rx="43" ry="5" fill="#e7f0f4"/>
+            <rect x="23" y="14" width="60" height="64" rx="9" fill="#e6f6f4" stroke="#a4ddd6" stroke-width="2" transform="rotate(-9 53 46)"/>
+            <rect x="29" y="16" width="61" height="64" rx="9" fill="white" stroke="#9bb1c0" stroke-width="2"/>
+            <path d="M29 34h61M43 10v12M75 10v12" stroke="#9bb1c0" stroke-width="3" stroke-linecap="round"/>
+            <path d="M42 46h8m8 0h8M42 58h8m8 0h8" stroke="#cad9e1" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="83" cy="66" r="19" fill="#d1f6ee" stroke="#1da394" stroke-width="2.5"/>
+            <path d="M83 55v12l7 4" stroke="#13897b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 40h8m-4-4v8m84-22h10m-5-5v10" stroke="#6bccc1" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <h2></h2><p></p><button class="link" id="empty-action"></button>
+        </div>
+        <footer><span id="count"></span>
+          <div class="pager">
+            <button class="outline" id="prev" aria-label="上一页" data-icon="left"></button>
+            <span id="pages"></span>
+            <button class="outline" id="next" aria-label="下一页" data-icon="right"></button>
+          </div>
+        </footer>
+      </section>
+    </main>
+  </div>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="new-task">
+      <div class="dialog-head"><h2 id="editor-title">新建任务</h2><button type="button" class="icon-only close" data-icon="x" aria-label="关闭"></button></div>
+      <div class="pair">
+        <label>任务名称<input id="task-name" maxlength="256" placeholder="例如 每日报表" required></label>
+        <label>所属应用<input id="app" maxlength="128" placeholder="例如 reports" required></label>
+      </div>
+      <label>Cron 表达式<input id="cron" class="mono" value="0 * * * * * *" maxlength="256" required></label>
+      <p class="hint">秒　分　时　日　月　星期　年　·　北京时间</p>
+      <div class="presets">
+        <button type="button" data-cron="0 * * * * * *">每分钟</button>
+        <button type="button" data-cron="0 */5 * * * * *">每 5 分钟</button>
+        <button type="button" data-cron="0 0 * * * * *">每小时</button>
+        <button type="button" data-cron="0 0 9 * * * *">每天 9 点</button>
+      </div>
+      <label>回调地址 · POST<input id="url" type="url" placeholder="https://example.com/callback" maxlength="2048" required></label>
+      <p class="hint">请求从 cronts 容器发出。<button type="button" class="link" id="local-url">使用内置测试地址</button></p>
+      <label>请求正文（可选）<textarea id="payload" rows="2" maxlength="4096" placeholder="发送给回调服务的内容"></textarea></label>
+      <label class="toggle"><input type="checkbox" id="enable" checked>创建后立即启用</label>
+      <div class="error" id="form-error" role="alert"></div>
+      <div class="actions"><button type="button" class="outline close">取消</button><button class="primary" type="submit">创建任务</button></div>
+    </form>
+  </dialog>
+  <dialog id="details" aria-labelledby="detail-title">
+    <div class="dialog-head"><h2 id="detail-title">执行详情</h2><button class="icon-only close" data-icon="x" aria-label="关闭"></button></div>
+    <dl></dl><h3>回调结果</h3><pre></pre>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

@@ -32,6 +32,8 @@ func NewRouter(h *Handler) *gin.Engine {
 	project := r.Group("cronts")
 	project.POST("/createTimer", h.CreateTimer)
 	project.GET("/enableTimer", h.EnableTimer)
+	project.GET("/dashboard", h.Dashboard)
+	project.POST("/pauseTimer", h.PauseTimer)
 	project.POST("/callback", h.TestCallback)
 	return r
 }

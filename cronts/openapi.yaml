@@ -7,6 +7,71 @@ servers:
 security:
   - bearerAuth: []
 paths:
+  /api/cronts/dashboard:
+    get:
+      operationId: dashboard
+      summary: 查询全局统计及任务或执行记录，每页 10 条
+      parameters:
+        - in: query
+          name: view
+          schema: {type: string, enum: [timers, runs], default: timers}
+        - in: query
+          name: page
+          schema: {type: integer, minimum: 1, maximum: 1000000, default: 1}
+        - in: query
+          name: timerId
+          schema: {type: integer, format: int64, minimum: 0}
+        - in: query
+          name: search
+          description: 匹配任务名称或所属应用
+          schema: {type: string, maxLength: 256}
+        - in: query
+          name: status
+          description: 0 为全部。任务状态 1 暂停、2 启用。执行状态 1 执行中、2 成功、3 失败。
+          schema: {type: integer, minimum: 0, maximum: 3, default: 0}
+      responses:
+        '200':
+          description: 指定视图的分页结果，未开始执行的计划不计入执行记录
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Response'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Dashboard'
+        '400':
+          description: 查询参数无效
+        '401':
+          description: 请通过 POST /login 获取令牌
+        '500':
+          description: 读取数据失败
+  /api/cronts/pauseTimer:
+    post:
+      operationId: pauseTimer
+      summary: 暂停后续调度，保留执行历史
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [app, timerId]
+              properties:
+                app: {type: string, minLength: 1, maxLength: 128}
+                timerId: {type: integer, format: int64, minimum: 1}
+      responses:
+        '200':
+          description: 已暂停
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+        '400':
+          description: 参数错误或暂停失败
+        '401':
+          description: 请通过 POST /login 获取令牌
   /api/cronts/createTimer:
     post:
       operationId: createTimer
@@ -62,6 +127,43 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    Dashboard:
+      type: object
+      properties:
+        stats:
+          type: object
+          description: 任务总数、已启用数、北京时间当日成功和失败次数
+          properties:
+            total: {type: integer, format: int64}
+            active: {type: integer, format: int64}
+            succeeded: {type: integer, format: int64}
+            failed: {type: integer, format: int64}
+        count: {type: integer, format: int64, description: 符合筛选条件的总条数}
+        pageSize: {type: integer}
+        timers:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: integer, format: int64}
+              name: {type: string}
+              app: {type: string}
+              status: {type: integer}
+              cron: {type: string}
+              next: {type: string, format: date-time, nullable: true}
+        runs:
+          type: array
+          items:
+            type: object
+            properties:
+              taskId: {type: integer, format: int64}
+              timerId: {type: integer, format: int64}
+              name: {type: string}
+              app: {type: string}
+              status: {type: integer}
+              runTimer: {type: integer, format: int64, description: 计划时间的 Unix 毫秒时间戳}
+              costTime: {type: integer, format: int64, description: 调度延迟毫秒数}
+              output: {type: string}
     CreateTimerRequest:
       type: object
       required: [app, name, cron, notifyHTTPParam]

@@ -45,6 +45,8 @@ func (t *Timer) BatchTasksFromTimer(executeTimes []time.Time) []*TimerTask {
 
 // TimerRepo is a Greater timerRepo.
 type TimerRepo interface {
+	Dashboard(context.Context, DashboardQuery) (*Dashboard, error)
+	Pause(context.Context, string, int64) error
 	Save(context.Context, *Timer) (*Timer, error)
 	Update(context.Context, *Timer) (*Timer, error)
 	FindByID(context.Context, int64) (*Timer, error)

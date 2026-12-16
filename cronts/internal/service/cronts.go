@@ -49,3 +49,11 @@ func (s *CrontsService) EnableTimer(ctx context.Context, req *pb.EnableTimerRequ
 	}
 	return &pb.EnableTimerReply{Code: 0, Message: "ok"}, nil
 }
+
+func (s *CrontsService) Dashboard(ctx context.Context, query biz.DashboardQuery) (*biz.Dashboard, error) {
+	return s.timerUC.Dashboard(ctx, query)
+}
+
+func (s *CrontsService) PauseTimer(ctx context.Context, app string, id int64) error {
+	return s.timerUC.PauseTimer(ctx, app, id)
+}

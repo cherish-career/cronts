@@ -25,5 +25,23 @@
     "uri": "/cronts/enableTimer",
     "auth": "2",
     "remarks": "激活定时任务"
+  },
+  "/cronts/dashboard": {
+    "host": "cronts-svr",
+    "limit_timeout": 2000,
+    "limit_rate": 1000,
+    "scheme": "http",
+    "uri": "/cronts/dashboard",
+    "auth": "2",
+    "remarks": "查询定时任务与执行记录"
+  },
+  "/cronts/pauseTimer": {
+    "host": "cronts-svr",
+    "limit_timeout": 2000,
+    "limit_rate": 1000,
+    "scheme": "http",
+    "uri": "/cronts/pauseTimer",
+    "auth": "2",
+    "remarks": "暂停定时任务"
   }
 }

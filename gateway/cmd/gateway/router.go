@@ -83,7 +83,8 @@ func GetAuthMiddleware() *jwt.GinJWTMiddleware {
 func CreateHttpSvr(c *conf.Server) *http.Server {
 	router := gin.New()
 	router.Use(gin.Recovery())
-	router.GET("/", func(c *gin.Context) {
+	registerConsole(router)
+	router.GET("/info", func(c *gin.Context) {
 		c.JSON(200, gin.H{"service": "cronts", "maintainer": "https://github.com/cherish-career", "health": "/healthz", "login": "POST /login"})
 	})
 	router.GET("/healthz", func(c *gin.Context) { c.String(200, "ok") })
