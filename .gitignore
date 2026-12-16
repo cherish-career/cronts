@@ -1,0 +1,16 @@
+.local/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.log
+*.test
+*.out
+.vscode/
+.DS_Store
+Thumbs.db
+**/bin/
+**/log/
+**/.idea/
+*.exe

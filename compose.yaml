@@ -1,0 +1,102 @@
+name: cronts
+
+x-backend: &backend
+  restart: unless-stopped
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    etcd:
+      condition: service_healthy
+
+x-health: &health
+  interval: 5s
+  timeout: 3s
+  retries: 12
+  start_period: 5s
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: cronts
+      MYSQL_USER: cronts
+      MYSQL_PASSWORD: cronts-local
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./user/sql/t_user_info.sql:/docker-entrypoint-initdb.d/01-user.sql:ro
+      - ./cronts/sql/cronts.sql:/docker-entrypoint-initdb.d/02-cronts.sql:ro
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1 FROM t_user_info, cronts, timer_task LIMIT 0'"]
+      start_period: 40s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      <<: *health
+      test: ["CMD", "redis-cli", "ping"]
+
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.17
+    restart: unless-stopped
+    command:
+      - /usr/local/bin/etcd
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd:2379
+      - --log-level=warn
+    healthcheck:
+      <<: *health
+      test: ["CMD", "/usr/local/bin/etcdctl", "endpoint", "health"]
+
+  user:
+    <<: *backend
+    build:
+      context: .
+      args:
+        SERVICE: user
+    volumes:
+      - ./user/configs:/app/configs:ro
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8668/healthz"]
+
+  cronts:
+    <<: *backend
+    build:
+      context: .
+      args:
+        SERVICE: cronts
+    volumes:
+      - ./cronts/configs:/app/configs:ro
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9001/healthz"]
+
+  gateway:
+    build:
+      context: .
+      args:
+        SERVICE: gateway
+    restart: unless-stopped
+    depends_on:
+      user:
+        condition: service_healthy
+      cronts:
+        condition: service_healthy
+    volumes:
+      - ./gateway/configs:/app/configs:ro
+    ports:
+      - "127.0.0.1:8998:8998"
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8998/healthz"]
+
+volumes:
+  mysql-data:

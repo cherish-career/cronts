@@ -1,0 +1,18 @@
+server:
+  http:
+    addr: 0.0.0.0:8998
+    timeout: 5s
+  grpc:
+    addr: 0.0.0.0:8999
+    timeout: 2s
+data:
+  redis:
+    addr: redis:6379
+    db: 1
+    poolSize: 10
+    read_timeout: 2s
+    write_timeout: 2s
+micro:
+  lb:
+    addr: etcd:2379
+    disSvrList: ["user-svr", "cronts-svr"]

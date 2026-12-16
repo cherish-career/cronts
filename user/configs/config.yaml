@@ -1,0 +1,25 @@
+server:
+  http:
+    addr: 0.0.0.0:8668
+    timeout: 2s
+  grpc:
+    addr: 0.0.0.0:8669
+    timeout: 2s
+data:
+  database:
+    addr: mysql:3306
+    user: cronts
+    password: cronts-local
+    dataBase: cronts
+    maxIdleConn: 5
+    maxOpenConn: 20
+    maxIdleTime: 30
+  redis:
+    addr: redis:6379
+    db: 8
+    poolSize: 10
+    read_timeout: 2s
+    write_timeout: 2s
+micro:
+  lb:
+    addr: etcd:2379

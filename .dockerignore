@@ -1,0 +1,12 @@
+.local
+.git
+.env
+**/.idea
+**/bin
+**/log
+**/third_party
+**/*.log
+**/*.exe
+**/*.md
+**/*.sql
+**/configs

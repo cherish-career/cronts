@@ -1,0 +1,29 @@
+{
+  "/get_user_info": {
+    "host": "user-svr",
+    "limit_timeout": 2000,
+    "limit_rate": 1000,
+    "scheme": "http",
+    "uri": "/get_user_info",
+    "auth": "2",
+    "remarks": "查询用户信息"
+  },
+  "/cronts/createTimer": {
+    "host": "cronts-svr",
+    "limit_timeout": 2000,
+    "limit_rate": 1000,
+    "scheme": "http",
+    "uri": "/cronts/createTimer",
+    "auth": "2",
+    "remarks": "创建定时任务"
+  },
+  "/cronts/enableTimer": {
+    "host": "cronts-svr",
+    "limit_timeout": 2000,
+    "limit_rate": 1000,
+    "scheme": "http",
+    "uri": "/cronts/enableTimer",
+    "auth": "2",
+    "remarks": "激活定时任务"
+  }
+}
